@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>جرد الخامات ADER</title>
+<style>
+  :root {
+    --bg: #0e1526;
+    --bg2: #141d33;
+    --card: #1a2440;
+    --card2: #212d4f;
+    --line: #2c3a61;
+    --text: #eef1f8;
+    --muted: #93a0c2;
+    --gold: #e8b34b;
+    --gold2: #f5cd7a;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Cairo", sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1d2a4d 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 120px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+
+  header {
+    padding: 26px 0 14px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: .3px; }
+  header h1 .accent { color: var(--gold); }
+  header p { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+
+  .stats {
+    display: flex; gap: 10px; margin: 14px 0;
+  }
+  .stat {
+    flex: 1; background: linear-gradient(160deg, var(--card), var(--bg2));
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 10px; text-align: center;
+  }
+  .stat .num { font-size: 1.35rem; font-weight: 800; color: var(--gold2); }
+  .stat .lbl { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+
+  .searchbox { position: sticky; top: 8px; z-index: 30; margin: 10px 0 12px; }
+  .searchbox input {
+    width: 100%; padding: 13px 16px; font-size: 1rem;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 14px; outline: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .searchbox input:focus { border-color: var(--gold); }
+
+  .chips { display: flex; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    padding: 7px 14px; font-size: .82rem; border-radius: 999px;
+    background: var(--card); color: var(--muted); border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .chip.on { background: var(--gold); color: #20160a; border-color: var(--gold); font-weight: 700; }
+
+  .mat {
+    background: linear-gradient(160deg, var(--card), var(--bg2));
+    border: 1px solid var(--line); border-radius: 16px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .mat.entered { border-color: #4a5f3a; }
+  .mat-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 14px; cursor: pointer; user-select: none;
+  }
+  .mat-head .nm { flex: 1; font-size: .98rem; font-weight: 600; line-height: 1.35; }
+  .mat-head .code {
+    font-size: .68rem; color: var(--muted); background: var(--bg);
+    border: 1px solid var(--line); padding: 3px 8px; border-radius: 8px; direction: ltr;
+  }
+  .badge-net {
+    font-size: .72rem; font-weight: 700; color: #12240f;
+    background: var(--green); padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge-new {
+    font-size: .68rem; font-weight: 700; color: #2a1c05;
+    background: var(--gold2); padding: 3px 8px; border-radius: 999px;
+  }
+  .chev { color: var(--muted); font-size: .8rem; transition: transform .2s; }
+  .mat.open .chev { transform: rotate(180deg); }
+
+  .editor { display: none; border-top: 1px dashed var(--line); padding: 12px 14px 14px; }
+  .mat.open .editor { display: block; }
+  .erow {
+    display: flex; align-items: center; gap: 10px; padding: 7px 0;
+  }
+  .erow .lab { width: 118px; font-size: .88rem; color: var(--muted); }
+  .erow .lab b { color: var(--text); font-weight: 700; }
+  .erow .lab small { display: block; font-size: .64rem; direction: ltr; text-align: right; color: var(--muted); }
+  .erow input {
+    flex: 1; min-width: 0; padding: 10px 12px; font-size: 1.05rem; font-weight: 700;
+    background: var(--bg); color: var(--text); text-align: center;
+    border: 1px solid var(--line); border-radius: 10px; outline: none;
+  }
+  .erow input:focus { border-color: var(--gold); }
+  .erow .net {
+    flex: 1; text-align: center; font-size: 1.15rem; font-weight: 800; color: var(--green);
+    background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.3);
+    padding: 9px 0; border-radius: 10px;
+  }
+  .erow .net.neg { color: var(--red); border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.08); }
+  .unit-toggle { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
+  .unit-toggle span { font-size: .78rem; color: var(--muted); }
+  .ubtn {
+    padding: 6px 16px; border-radius: 999px; font-size: .82rem; cursor: pointer;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line);
+  }
+  .ubtn.on { background: var(--card2); color: var(--gold2); border-color: var(--gold); font-weight: 700; }
+  .clearbtn {
+    margin-right: auto; padding: 6px 12px; border-radius: 8px; font-size: .75rem;
+    background: transparent; color: var(--red); border: 1px solid rgba(248,113,113,.4); cursor: pointer;
+  }
+
+  .addbox {
+    margin: 18px 0; background: linear-gradient(160deg, var(--card), var(--bg2));
+    border: 1px dashed var(--line); border-radius: 16px; padding: 14px;
+  }
+  .addbox h3 { font-size: .95rem; margin-bottom: 10px; color: var(--gold2); }
+  .addbox .row { display: flex; gap: 8px; }
+  .addbox input {
+    flex: 1; min-width: 0; padding: 11px 12px; font-size: .95rem;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; outline: none;
+  }
+  .addbox input.codein { flex: 0 0 96px; direction: ltr; text-align: center; }
+  .addbox button {
+    padding: 11px 18px; border: none; border-radius: 10px; cursor: pointer;
+    background: var(--gold); color: #20160a; font-weight: 800; font-size: .9rem;
+  }
+
+  .dock {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(14,21,38,.92); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+  .dock .in { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; }
+  .dock button {
+    flex: 1; padding: 14px 8px; border: none; border-radius: 14px; cursor: pointer;
+    font-size: .95rem; font-weight: 800; font-family: inherit;
+  }
+  .dock .xls { background: var(--gold); color: #20160a; }
+  .dock .pdf { background: var(--card2); color: var(--gold2); border: 1px solid var(--gold); }
+  .dock button:disabled { opacity: .35; cursor: default; }
+  .dockhint { max-width: 720px; margin: 8px auto 0; font-size: .68rem; color: var(--muted); text-align: center; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; font-size: .9rem; }
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #12240f; font-weight: 700; font-size: .85rem;
+    padding: 10px 20px; border-radius: 18px; z-index: 99; display: none; width: max-content; max-width: 90vw; text-align: center; line-height: 1.5;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  }
+
+  /* ===== Print (A4 PDF) ===== */
+  #printarea { display: none; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff !important; padding: 0; }
+    .wrap, .dock, .toast { display: none !important; }
+    #printarea { display: block; color: #111; font-family: Tahoma, Arial, sans-serif; }
+    #printarea h1 { font-size: 20px; text-align: center; margin-bottom: 2px; }
+    #printarea .pdate { text-align: center; font-size: 12px; color: #444; margin-bottom: 12px; }
+    #printarea table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    #printarea th, #printarea td { border: 1px solid #555; padding: 5px 7px; text-align: center; }
+    #printarea thead th { background: #e8e8e8; font-size: 12.5px; }
+    #printarea tr.mrow td { background: #f7f3ea; font-weight: 700; text-align: right; }
+    #printarea td.num { font-weight: 700; }
+    #printarea thead { display: table-header-group; }
+    #printarea .ptotal { margin-top: 10px; font-size: 13px; font-weight: 700; text-align: left; }
+  }
+#ov{position:fixed;inset:0;background:rgba(5,8,18,.96);z-index:99;overflow:auto;padding:16px;display:none;color:#fff;direction:rtl;font-family:inherit}
+#ov .hint{background:#2a2410;border:1px solid #e8b84a;border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.7;font-size:14px}
+#ov a.dl,#ov button.cp,#ov button.cl{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:1px solid #e8b84a;background:#1a2036;color:#fff;font-size:15px;text-align:center;text-decoration:none;font-family:inherit}
+#ov img{width:100%;background:#fff;margin:8px 0;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div id="ov"></div>
+<div class="wrap">
+  <header>
+    <h1>جرد <span class="accent">الخامات</span></h1>
+    <p>سجّل الوزن القائم والفارغ، والصافي بيتحسب لوحده</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="stCount">0</div><div class="lbl">صنف اتسجّل</div></div>
+    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">إجمالي الصافي</div></div>
+    <div class="stat"><div class="num" id="stAll">0</div><div class="lbl">كل الخامات</div></div>
+  </div>
+
+  <div class="searchbox"><input id="search" type="search" placeholder="ابحث بالاسم أو الكود…"></div>
+  <div class="chips">
+    <div class="chip on" data-f="all">الكل</div>
+    <div class="chip" data-f="entered">المسجّل بس</div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="addbox">
+    <h3>＋ إضافة خامة جديدة</h3>
+    <div class="row">
+      <input id="newName" placeholder="اسم الخامة">
+      <input id="newCode" class="codein" placeholder="الكود">
+      <button id="addBtn" type="button">إضافة</button>
+    </div>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <button class="xls" id="btnXls" type="button">⬇ استخراج Excel</button>
+    <button class="pdf" id="btnPdf" type="button">🖼 صورة (A4)</button>
+  </div>
+  <div class="dockhint" id="dockHint">البيانات بتتحفظ على جهازك تلقائيًا</div>
+</div>
+
+<div id="printarea"></div>
+
+<script id="materials-data" type="application/json">[{"c": "102147", "n": "Anti-oxidant B.H.T"}, {"c": "166915", "n": "AF1001"}, {"c": "166917", "n": "AF1002"}, {"c": "166918", "n": "AF1003"}, {"c": "166920", "n": "AF1004"}, {"c": "166921", "n": "AF1005"}, {"c": "166922", "n": "AF1006"}, {"c": "166923", "n": "S1007"}, {"c": "166924", "n": "AF1008"}, {"c": "166925", "n": "AF1009"}, {"c": "166926", "n": "AF1010"}, {"c": "166927", "n": "AF1011"}, {"c": "166928", "n": "AF1012"}, {"c": "166929", "n": "AF1013"}, {"c": "166930", "n": "AF1014"}, {"c": "166931", "n": "AF1015"}, {"c": "166932", "n": "AF1016"}, {"c": "166933", "n": "AF1017"}, {"c": "166934", "n": "VF1018"}, {"c": "166935", "n": "S1019"}, {"c": "166936", "n": "AF1020"}, {"c": "166937", "n": "AF1021"}, {"c": "166938", "n": "AF1022"}, {"c": "166939", "n": "S1023"}, {"c": "166941", "n": "S1025"}, {"c": "166942", "n": "S1026"}, {"c": "166943", "n": "AF1027"}, {"c": "166944", "n": "S1028"}, {"c": "166945", "n": "AF1029"}, {"c": "166946", "n": "AF1030"}, {"c": "166947", "n": "AF1031"}, {"c": "166949", "n": "AF1033"}, {"c": "166950", "n": "AF1034"}, {"c": "166951", "n": "AF1035"}, {"c": "166952", "n": "AF1036"}, {"c": "166953", "n": "AF1037"}, {"c": "166954", "n": "AF1038"}, {"c": "166955", "n": "AF1039"}, {"c": "166956", "n": "AF1040"}, {"c": "166958", "n": "AF1042"}, {"c": "166968", "n": "AF1046"}, {"c": "166969", "n": "S1024"}, {"c": "166970", "n": "AF1050"}, {"c": "166971", "n": "S1032"}, {"c": "166972", "n": "S1041"}, {"c": "166973", "n": "AF1045"}, {"c": "166974", "n": "AF1049"}, {"c": "166975", "n": "AF1047"}, {"c": "166976", "n": "AF1051"}, {"c": "166977", "n": "AF1044"}, {"c": "166979", "n": "AF1048"}, {"c": "166993", "n": "AF1043"}, {"c": "167064", "n": "AF1052"}, {"c": "167065", "n": "AF1053"}, {"c": "167070", "n": "AF1058"}, {"c": "167074", "n": "AF1062"}, {"c": "167077", "n": "AF1065"}, {"c": "167080", "n": "AF1068"}, {"c": "167083", "n": "AF1071"}, {"c": "167634", "n": "AF1077"}, {"c": "167635", "n": "AF1078"}, {"c": "167636", "n": "AF1079"}, {"c": "167637", "n": "AF1080"}, {"c": "167638", "n": "AF1081"}, {"c": "167642", "n": "AF1085"}, {"c": "167657", "n": "AF1097"}, {"c": "167980", "n": "S1099"}, {"c": "167981", "n": "AF1100"}, {"c": "168097", "n": "AFW231"}, {"c": "168101", "n": "AFW202"}, {"c": "168103", "n": "SW203"}, {"c": "168105", "n": "AFW204"}, {"c": "168106", "n": "AFW205"}, {"c": "168109", "n": "AFW206"}, {"c": "168113", "n": "AFW208"}, {"c": "168114", "n": "AFW209"}, {"c": "168115", "n": "AFW210"}, {"c": "168116", "n": "AFW211"}, {"c": "168121", "n": "AFW214"}, {"c": "168122", "n": "AFW215"}, {"c": "167313", "n": "برميل بلاستيك 200 لتر 2 طبه ص داخلي أبيض"}]</script>
+<script>/* Minimal XLSX writer: stored (uncompressed) zip + inline strings. No dependencies. */
+var XLSXWriter = (function () {
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256), n, c;
+    for (n = 0; n < 256; n++) {
+      c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) out.push(code);
+      else if (code < 0x800) { out.push(0xC0 | (code >> 6), 0x80 | (code & 63)); }
+      else if (code >= 0xD800 && code <= 0xDBFF) {
+        var hi = code, lo = str.charCodeAt(++i);
+        var cp = 0x10000 + ((hi - 0xD800) << 10) + (lo - 0xDC00);
+        out.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+      } else out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+    }
+    return new Uint8Array(out);
+  }
+
+  function u16(v) { return [v & 255, (v >> 8) & 255]; }
+  function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]; }
+
+  function zip(files) {
+    // files: [{name, data(Uint8Array)}] -> Uint8Array (stored, no compression)
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = utf8(f.name), data = f.data, crc = crc32(data);
+      var head = [].concat(
+        u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+        u32(crc), u32(data.length), u32(data.length), u16(name.length), u16(0)
+      );
+      chunks.push(new Uint8Array(head), name, data);
+      central.push({ name: name, crc: crc, size: data.length, offset: offset });
+      offset += head.length + name.length + data.length;
+    });
+    var cdSize = 0;
+    var cdParts = central.map(function (e) {
+      var rec = [].concat(
+        u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+        u32(e.crc), u32(e.size), u32(e.size), u16(e.name.length),
+        u16(0), u16(0), u16(0), u16(0), u32(0), u32(e.offset)
+      );
+      var arr = new Uint8Array(rec);
+      cdSize += arr.length + e.name.length;
+      return [arr, e.name];
+    });
+    var end = [].concat(
+      u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+      u32(cdSize), u32(offset), u16(0)
+    );
+    var total = offset + cdSize + end.length;
+    var out = new Uint8Array(total), pos = 0;
+    chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+    cdParts.forEach(function (p) { out.set(p[0], pos); pos += p[0].length; out.set(p[1], pos); pos += p[1].length; });
+    out.set(new Uint8Array(end), pos);
+    return out;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function colLetter(i) {
+    var s = '';
+    i++;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; }
+    return s;
+  }
+
+  // rows: array of rows; each cell is null, a number, or {s: 'text', bold: true}
+  function build(rows, colWidths) {
+    var rowXml = rows.map(function (row, r) {
+      var cells = row.map(function (cell, c) {
+        if (cell === null || cell === undefined) return '';
+        var ref = colLetter(c) + (r + 1);
+        if (typeof cell === 'number') return '<c r="' + ref + '"><v>' + cell + '</v></c>';
+        var text = (typeof cell === 'string') ? cell : cell.s;
+        var bold = (typeof cell === 'object' && cell !== null && cell.bold);
+        var style = bold ? ' s="1"' : '';
+        return '<c r="' + ref + '" t="inlineStr"' + style + '><is><t xml:space="preserve">' + esc(text) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (r + 1) + '">' + cells + '</row>';
+    }).join('');
+
+    var cols = (colWidths || []).map(function (w, i) {
+      return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>';
+    }).join('');
+
+    var sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="18"/>' +
+      (cols ? '<cols>' + cols + '</cols>' : '') +
+      '<sheetData>' + rowXml + '</sheetData></worksheet>';
+
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>';
+
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+
+    var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="الجرد" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="2"><font><sz val="12"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="12"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+      '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+      '</styleSheet>';
+
+    return zip([
+      { name: '[Content_Types].xml', data: utf8(contentTypes) },
+      { name: '_rels/.rels', data: utf8(rels) },
+      { name: 'xl/workbook.xml', data: utf8(workbook) },
+      { name: 'xl/_rels/workbook.xml.rels', data: utf8(wbRels) },
+      { name: 'xl/styles.xml', data: utf8(styles) },
+      { name: 'xl/worksheets/sheet1.xml', data: utf8(sheet) }
+    ]);
+  }
+
+  return { build: build };
+})();
+if (typeof module !== 'undefined') module.exports = XLSXWriter;
+</script>
+<script>
+(function () {
+  var MATERIALS = JSON.parse(document.getElementById('materials-data').textContent);
+  var KEY = 'gard.data.v1';
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (!s.entries) s.entries = {};
+      if (!s.custom) s.custom = [];
+      return s;
+    } catch (e) { return { entries: {}, custom: [] }; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { document.getElementById('dockHint').textContent = 'تنبيه: المتصفح مش بيحفظ البيانات على الجهاز'; }
+  }
+
+  var state = load();
+
+  // Test hook: ?seed=1 preloads sample data (used for visual verification only)
+  if (/[?&]seed=1/.test(location.search) && Object.keys(state.entries).length === 0) {
+    state.entries['166915'] = { gross: 1500, tare: 250, unit: 'جم' };
+    state.entries['166917'] = { gross: 800.4, tare: 100.2, unit: 'جم' };
+    state.custom.push({ c: '', n: 'خامة تجريبية للمعاينة' });
+    state.entries['custom:0'] = { gross: 2000, tare: 500, unit: 'كجم' };
+    save();
+  }
+
+  var filter = 'all', query = '', openKey = null;
+  var om = location.search.match(/[?&]open=([^&]+)/);
+  if (om) openKey = decodeURIComponent(om[1]);
+
+  function allMaterials() {
+    var base = MATERIALS.map(function (m) { return { key: m.c, c: m.c, n: m.n, custom: false }; });
+    state.custom.forEach(function (m, i) { base.push({ key: 'custom:' + i, c: m.c || '', n: m.n, custom: true }); });
+    return base;
+  }
+  function entryOf(key) { return state.entries[key] || null; }
+  function netOf(e) {
+    var g = parseFloat(e.gross), t = parseFloat(e.tare);
+    if (isNaN(g) && isNaN(t)) return null;
+    return (isNaN(g) ? 0 : g) - (isNaN(t) ? 0 : t);
+  }
+  function fmt(v) {
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    var r = Math.round(v * 1000) / 1000;
+    return String(r).replace(/\.0+$/, '');
+  }
+  function enteredList() {
+    return allMaterials().filter(function (m) { return !!entryOf(m.key); });
+  }
+
+  function showOv(hint, nodes) {
+    var ov = document.getElementById('ov');
+    ov.innerHTML = '';
+    var h = document.createElement('div'); h.className = 'hint'; h.textContent = hint; ov.appendChild(h);
+    nodes.forEach(function (n) { ov.appendChild(n); });
+    var cl = document.createElement('button'); cl.className = 'cl'; cl.type = 'button'; cl.textContent = 'إغلاق';
+    cl.onclick = function () { ov.style.display = 'none'; };
+    ov.appendChild(cl); ov.style.display = 'block'; ov.scrollTop = 0;
+  }
+  function linkNode(blob, name, label) {
+    var a = document.createElement('a'); a.className = 'dl'; a.textContent = label + ' (' + name + ')';
+    a.href = URL.createObjectURL(blob); a.download = name; a.target = '_blank';
+    return a;
+  }
+  function copyNode(text) {
+    var b = document.createElement('button'); b.className = 'cp'; b.type = 'button'; b.textContent = 'نسخ الجدول كنص (تلصقه في واتساب)';
+    b.onclick = function () {
+      function done() { toast('اتنسخ ✓', 2000); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old);
+      else old();
+      function old() {
+        var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); done(); } catch (e) { toast('النسخ مش متاح', 2500); }
+        t.remove();
+      }
+    };
+    return b;
+  }
+  function toast(msg, ms) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(function () { t.style.display = 'none'; }, ms || 1600);
+  }
+
+  function render() {
+    var list = document.getElementById('list');
+    var mats = allMaterials().filter(function (m) {
+      if (filter === 'entered' && !entryOf(m.key)) return false;
+      if (query) {
+        var q = query.toLowerCase();
+        return m.n.toLowerCase().indexOf(q) >= 0 || String(m.c).toLowerCase().indexOf(q) >= 0;
+      }
+      return true;
+    });
+
+    var entered = enteredList();
+    document.getElementById('stCount').textContent = entered.length;
+    document.getElementById('stAll').textContent = allMaterials().length;
+    var totG = 0, has = false;
+    entered.forEach(function (m) {
+      var e = entryOf(m.key), n = netOf(e);
+      if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
+    });
+    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' جم' : '0';
+
+    document.getElementById('btnXls').disabled = entered.length === 0;
+    document.getElementById('btnPdf').disabled = entered.length === 0;
+
+    if (!mats.length) {
+      list.innerHTML = '<div class="empty">مفيش نتايج مطابقة</div>';
+      return;
+    }
+    list.innerHTML = mats.map(function (m) {
+      var e = entryOf(m.key), net = e ? netOf(e) : null;
+      var badge = e && net !== null ? '<span class="badge-net">صافي ' + fmt(net) + ' ' + (e.unit || 'جم') + '</span>' : '';
+      var newBadge = m.custom ? '<span class="badge-new">جديدة</span>' : '';
+      var code = m.c ? '<span class="code">' + escH(m.c) + '</span>' : '';
+      var open = openKey === m.key ? ' open' : '';
+      var ed = '';
+      if (openKey === m.key) {
+        var g = e ? e.gross : '', t = e ? e.tare : '', unit = e ? (e.unit || 'جم') : 'جم';
+        var netVal = e ? netOf(e) : null;
+        var neg = netVal !== null && netVal < 0 ? ' neg' : '';
+        ed = '<div class="editor">' +
+          '<div class="erow"><div class="lab"><b>قائم</b><small>Gross</small></div>' +
+            '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="gross" value="' + (g === undefined ? '' : g) + '" placeholder="0"></div>' +
+          '<div class="erow"><div class="lab"><b>فارغ</b><small>Tare</small></div>' +
+            '<input type="number" inputmode="decimal" step="any" data-k="' + escH(m.key) + '" data-f="tare" value="' + (t === undefined ? '' : t) + '" placeholder="0"></div>' +
+          '<div class="erow"><div class="lab"><b>صافي</b><small>Net</small></div>' +
+            '<div class="net' + neg + '">' + (netVal === null ? '—' : fmt(netVal) + ' ' + unit) + '</div></div>' +
+          '<div class="unit-toggle"><span>الوحدة:</span>' +
+            '<button type="button" class="ubtn' + (unit === 'جم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="جم">جم</button>' +
+            '<button type="button" class="ubtn' + (unit === 'كجم' ? ' on' : '') + '" data-k="' + escH(m.key) + '" data-u="كجم">كجم</button>' +
+            '<button type="button" class="clearbtn" data-k="' + escH(m.key) + '">مسح البيانات</button>' +
+          '</div>' +
+        '</div>';
+      }
+      return '<div class="mat' + (e ? ' entered' : '') + open + '" data-k="' + escH(m.key) + '">' +
+        '<div class="mat-head" data-k="' + escH(m.key) + '">' +
+          '<span class="nm">' + escH(m.n) + '</span>' + newBadge + badge + code +
+          '<span class="chev">▾</span>' +
+        '</div>' + ed + '</div>';
+    }).join('');
+  }
+
+  function escH(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  document.getElementById('list').addEventListener('click', function (ev) {
+    var head = ev.target.closest('.mat-head');
+    if (head) {
+      var k = head.getAttribute('data-k');
+      openKey = (openKey === k) ? null : k;
+      render();
+      return;
+    }
+    var ub = ev.target.closest('.ubtn');
+    if (ub) {
+      var k2 = ub.getAttribute('data-k');
+      var e = entryOf(k2) || { gross: '', tare: '', unit: 'جم' };
+      e.unit = ub.getAttribute('data-u');
+      state.entries[k2] = e; save(); render();
+      return;
+    }
+    var cb = ev.target.closest('.clearbtn');
+    if (cb) {
+      var k3 = cb.getAttribute('data-k');
+      delete state.entries[k3];
+      save(); render(); toast('اتمسحت');
+    }
+  });
+
+  document.getElementById('list').addEventListener('input', function (ev) {
+    var inp = ev.target.closest('input[data-f]');
+    if (!inp) return;
+    var k = inp.getAttribute('data-k'), f = inp.getAttribute('data-f');
+    var e = entryOf(k) || { gross: '', tare: '', unit: 'جم' };
+    e[f] = inp.value;
+    if (e.gross === '' && e.tare === '') delete state.entries[k];
+    else state.entries[k] = e;
+    save();
+    // update net + badges without re-rendering (keeps focus)
+    var mat = inp.closest('.mat');
+    var netEl = mat.querySelector('.net');
+    var cur = entryOf(k), net = cur ? netOf(cur) : null, unit = cur ? (cur.unit || 'جم') : 'جم';
+    netEl.textContent = net === null ? '—' : fmt(net) + ' ' + unit;
+    netEl.classList.toggle('neg', net !== null && net < 0);
+    renderStatsOnly();
+  });
+
+  function renderStatsOnly() {
+    var entered = enteredList();
+    document.getElementById('stCount').textContent = entered.length;
+    var totG = 0, has = false;
+    entered.forEach(function (m) {
+      var e = entryOf(m.key), n = netOf(e);
+      if (n !== null && (e.unit || 'جم') === 'جم') { totG += n; has = true; }
+    });
+    document.getElementById('stTotal').textContent = has ? fmt(totG) + ' جم' : '0';
+    document.getElementById('btnXls').disabled = entered.length === 0;
+    document.getElementById('btnPdf').disabled = entered.length === 0;
+  }
+
+  document.getElementById('search').addEventListener('input', function (ev) {
+    query = ev.target.value.trim(); render();
+  });
+  document.querySelectorAll('.chip').forEach(function (ch) {
+    ch.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); });
+      ch.classList.add('on');
+      filter = ch.getAttribute('data-f'); render();
+    });
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function () {
+    var name = document.getElementById('newName').value.trim();
+    var code = document.getElementById('newCode').value.trim();
+    if (!name) { toast('اكتب اسم الخامة الأول'); return; }
+    state.custom.push({ c: code, n: name });
+    save();
+    document.getElementById('newName').value = '';
+    document.getElementById('newCode').value = '';
+    openKey = 'custom:' + (state.custom.length - 1);
+    filter = 'all'; query = '';
+    document.getElementById('search').value = '';
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-f') === 'all'); });
+    render(); toast('اتضافت ✓');
+  });
+
+  function exportRows() {
+    var rows = [];
+    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    rows.push([{ s: 'جرد الخامات — ' + date, bold: true }]);
+    rows.push([]);
+    rows.push([
+      { s: 'م', bold: true }, { s: 'الكود', bold: true }, { s: 'الصنف', bold: true },
+      { s: 'قائم (Gross)', bold: true }, { s: 'فارغ (Tare)', bold: true }, { s: 'صافي (Net)', bold: true }, { s: 'الوحدة', bold: true }
+    ]);
+    var i = 0;
+    enteredList().forEach(function (m) {
+      i++;
+      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
+      rows.push([i, m.c || '', m.n, isNaN(g) ? '' : g, isNaN(t) ? '' : t, n === null ? '' : { s: fmt(n), bold: true }, unit]);
+    });
+    return rows;
+  }
+
+  document.getElementById('btnXls').addEventListener('click', function () {
+    var rows = exportRows();
+    var bytes = XLSXWriter.build(rows, [6, 12, 38, 14, 14, 14, 9]);
+    var blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var fname = 'جرد الخامات ADER.xlsx';
+    var file = null;
+    try { file = new File([blob], fname, { type: blob.type }); } catch (err) {}
+    function fallback() {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      var txt = rows.slice(2).map(function (r) {
+        return r.map(function (c) { return (c && typeof c === 'object') ? c.s : (c === null || c === undefined ? '' : c); }).join('\t');
+      }).join('\n');
+      showOv('لو الملف ما نزلش: المشاركة والتحميل غالباً مقفولين جوه واتساب. الأضمن: افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح، أو نزّل الملف وافتحه بـ Chrome). في الأثناء تقدر تضغط تحميل، أو تنسخ الجدول كنص، أو تستخدم زر الصورة.', [linkNode(blob, fname, 'تحميل ملف Excel'), copyNode(txt)]);
+    }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: 'جرد الخامات' }).then(function () {
+        toast('تمت المشاركة ✓', 3000);
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2500); return; }
+        fallback();
+      });
+    } else {
+      fallback();
+    }
+  });
+
+  function buildPrintArea() {
+    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    var html = '<h1>جرد الخامات</h1><div class="pdate">' + escH(date) + '</div>' +
+      '<table><thead><tr><th>م</th><th>الكود</th><th>الصنف</th><th>قائم (Gross)</th><th>فارغ (Tare)</th><th>صافي (Net)</th><th>الوحدة</th></tr></thead><tbody>';
+    var i = 0;
+    enteredList().forEach(function (m) {
+      i++;
+      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
+      html += '<tr><td>' + i + '</td><td>' + escH(m.c || '—') + '</td><td>' + escH(m.n) + '</td><td class="num">' + (isNaN(g) ? '—' : fmt(g)) + '</td><td class="num">' + (isNaN(t) ? '—' : fmt(t)) + '</td><td class="num"><b>' + (n === null ? '—' : fmt(n)) + '</b></td><td>' + escH(unit) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    var totG = 0, totK = 0, hg = false, hk = false;
+    enteredList().forEach(function (m) {
+      var e = entryOf(m.key), n = netOf(e);
+      if (n === null) return;
+      if ((e.unit || 'جم') === 'جم') { totG += n; hg = true; } else { totK += n; hk = true; }
+    });
+    var parts = [];
+    if (hg) parts.push(fmt(totG) + ' جم');
+    if (hk) parts.push(fmt(totK) + ' كجم');
+    html += '<div class="ptotal">إجمالي الصافي: ' + (parts.join(' + ') || '—') + '</div>';
+    document.getElementById('printarea').innerHTML = html;
+  }
+
+  function renderPages() {
+    var W = 1240, H = 1754, M = 80;
+    var list = enteredList(), pages = [], font = 'Segoe UI, Tahoma, Arial, sans-serif';
+    var date = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+    // columns right-to-left: م, الكود, الصنف, البيان, الوزن, الوحدة
+    var cw = [60, 130, 270, 170, 170, 170, 110], rowH = 52, headH = 60;
+    var x0 = W - M, cv, c, y;
+    function newPage() {
+      cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+      c.direction = 'rtl'; c.textBaseline = 'middle';
+      c.fillStyle = '#111'; c.font = 'bold 44px ' + font; c.textAlign = 'right';
+      c.fillText('جرد الخامات', W - M, M + 20);
+      c.font = '26px ' + font; c.fillStyle = '#555'; c.textAlign = 'left';
+      c.fillText(date, M, M + 20);
+      y = M + 80; drawHead(); pages.push(cv);
+    }
+    function cell(i, txt, yy, h, bold, fill) {
+      var x = x0; for (var k = 0; k < i; k++) x -= cw[k];
+      if (fill) { c.fillStyle = fill; c.fillRect(x - cw[i], yy, cw[i], h); }
+      c.strokeStyle = '#999'; c.lineWidth = 1.5; c.strokeRect(x - cw[i], yy, cw[i], h);
+      c.fillStyle = '#111'; c.font = (bold ? 'bold ' : '') + '26px ' + font;
+      c.textAlign = 'center';
+      var t = String(txt), mw = cw[i] - 12;
+      while (t.length > 1 && c.measureText(t).width > mw) t = t.slice(0, -2) + '…';
+      c.fillText(t, x - cw[i] / 2, yy + h / 2);
+    }
+    function drawHead() {
+      ['م', 'الكود', 'الصنف', 'قائم (Gross)', 'فارغ (Tare)', 'صافي (Net)', 'الوحدة'].forEach(function (t, i) { cell(i, t, y, headH, true, '#e8e8e8'); });
+      y += headH;
+    }
+    newPage();
+    var i = 0, totG = 0, totK = 0, hg = false, hk = false;
+    list.forEach(function (m) {
+      i++;
+      if (y + rowH > H - M - 60) newPage();
+      var e = entryOf(m.key), unit = e.unit || 'جم';
+      var g = parseFloat(e.gross), t = parseFloat(e.tare), n = netOf(e);
+      if (n !== null) { if (unit === 'جم') { totG += n; hg = true; } else { totK += n; hk = true; } }
+      cell(0, i, y, rowH); cell(1, m.c || '—', y, rowH); cell(2, m.n, y, rowH);
+      cell(3, isNaN(g) ? '—' : fmt(g), y, rowH); cell(4, isNaN(t) ? '—' : fmt(t), y, rowH);
+      cell(5, n === null ? '—' : fmt(n), y, rowH, true, '#f1f7e8'); cell(6, unit, y, rowH);
+      y += rowH;
+    });
+    var parts = [];
+    if (hg) parts.push(fmt(totG) + ' جم');
+    if (hk) parts.push(fmt(totK) + ' كجم');
+    if (y + 70 > H - M) newPage();
+    c.fillStyle = '#111'; c.font = 'bold 32px ' + font; c.textAlign = 'right';
+    c.fillText('إجمالي الصافي: ' + (parts.join(' + ') || '—'), W - M, y + 45);
+    pages.forEach(function (pg, k) {
+      var cx = pg.getContext('2d'); cx.fillStyle = '#777'; cx.font = '22px ' + font; cx.textAlign = 'center';
+      cx.fillText((k + 1) + ' / ' + pages.length, W / 2, H - 40);
+    });
+    return pages;
+  }
+
+  document.getElementById('btnPdf').addEventListener('click', function () {
+    var pages = renderPages(), day = new Date().toISOString().slice(0, 10);
+    var files = [], done = 0;
+    pages.forEach(function (cv, k) {
+      cv.toBlob(function (blob) {
+        var name = 'جرد الخامات ADER' + (pages.length > 1 ? ' ' + (k + 1) : '') + '.png';
+        try { files[k] = new File([blob], name, { type: 'image/png' }); } catch (e) { files[k] = null; }
+        if (++done === pages.length) send(files, pages);
+      }, 'image/png');
+    });
+    function send(files, pages) {
+      var ok = files.every(Boolean);
+      function fallback() {
+        files.forEach(function (f, k) {
+          setTimeout(function () {
+            var url = URL.createObjectURL(f), a = document.createElement('a');
+            a.href = url; a.download = f.name; document.body.appendChild(a); a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+          }, k * 600);
+        });
+        var nodes = files.map(function (f) {
+          var im = document.createElement('img'); im.src = URL.createObjectURL(f); im.alt = f.name; return im;
+        });
+        files.forEach(function (f) { nodes.push(linkNode(f, f.name, 'تحميل الصورة')); });
+        showOv('اضغط مطوّلاً على الصورة واختار حفظ أو مشاركة. لو مفيش، افتح الصفحة في Chrome (قائمة ⋮ ← فتح في المتصفح) وجرّب تاني.', nodes);
+      }
+      if (ok && navigator.canShare && navigator.share && navigator.canShare({ files: files })) {
+        navigator.share({ files: files, title: 'جرد الخامات' }).then(function () {
+          toast('تمت المشاركة ✓', 3000);
+        }).catch(function (err) {
+          if (err && err.name === 'AbortError') { toast('اتلغت المشاركة', 2500); return; }
+          fallback();
+        });
+      } else fallback();
+    }
+  });
+
+  // Test hook: ?print=1 renders the report view directly (for A4 verification)
+  if (/[?&]print=1/.test(location.search)) {
+    buildPrintArea();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
